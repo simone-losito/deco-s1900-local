@@ -1,0 +1,27 @@
+name: Offline tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m compileall -q custom_components tests
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for p in Path("custom_components").rglob("*.json"):
+              json.loads(p.read_text())
+          PY
