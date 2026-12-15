@@ -129,7 +129,9 @@ class DecoS1900ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             password = user_input[CONF_PASSWORD]
             try:
-                await _validate_input(self.hass, {**entry.data, CONF_PASSWORD: password})
+                info = await _validate_input(self.hass, {**entry.data, CONF_PASSWORD: password})
+                if entry.unique_id not in (None, entry.data[CONF_HOST], info["unique_id"]):
+                    errors["base"] = "different_mesh"
             except DecoAuthError:
                 errors["base"] = "invalid_auth"
             except DecoConnectionError:
@@ -137,12 +139,13 @@ class DecoS1900ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except Exception:
                 errors["base"] = "unknown"
             else:
-                self.hass.config_entries.async_update_entry(
-                    entry,
-                    data={**entry.data, CONF_PASSWORD: password},
-                )
-                await self.hass.config_entries.async_reload(entry.entry_id)
-                return self.async_abort(reason="reauth_successful")
+                if not errors:
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        data={**entry.data, CONF_PASSWORD: password},
+                    )
+                    await self.hass.config_entries.async_reload(entry.entry_id)
+                    return self.async_abort(reason="reauth_successful")
 
         return self.async_show_form(
             step_id="reauth_confirm",
@@ -163,7 +166,7 @@ class DecoS1900ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 credentials = _credentials(user_input)
                 info = await _validate_input(self.hass, credentials)
-                if info["unique_id"] != entry.unique_id:
+                if entry.unique_id not in (None, entry.data[CONF_HOST], info["unique_id"]):
                     errors["base"] = "different_mesh"
             except ValueError:
                 errors["base"] = "invalid_tmp_settings"
