@@ -11,6 +11,10 @@ Created and maintained by **Simone Losito**.
 
 > This is an unofficial community project and is not affiliated with or endorsed by TP-Link.
 
+## Experimental TMP beta
+
+The development branch adds optional local guest Wi-Fi control via TMP. Existing HTTP users retain read-only monitoring by default. See [setup, limitations and Italian instructions](docs/TMP-BETA.md). This is not a stable HACS release.
+
 ## Features
 
 - Fully local communication with the master Deco web interface
