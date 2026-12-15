@@ -70,14 +70,33 @@ def ip_info(block: dict[str, Any]) -> dict[str, Any]:
 
 
 def guest_status(data: dict[str, Any]) -> str:
-    text = str(wireless(data)).lower()
-    if "guest" not in text:
+    states = []
+
+    def visit(value):
+        if not isinstance(value, dict):
+            return
+        for key, item in value.items():
+            if key.lower() == "guest" and isinstance(item, dict):
+                enabled = item.get("enable")
+                if isinstance(enabled, bool):
+                    states.append(enabled)
+                elif isinstance(enabled, (str, int)):
+                    normalized = str(enabled).strip().lower()
+                    if normalized in ("true", "1", "on"):
+                        states.append(True)
+                    elif normalized in ("false", "0", "off"):
+                        states.append(False)
+            elif isinstance(item, dict):
+                visit(item)
+
+    visit(wireless(data))
+    if not states:
         return "Unknown"
-    if "'enable': true" in text or '"enable": true' in text:
+    if all(states):
         return "On"
-    if "'enable': false" in text or '"enable": false' in text:
+    if not any(states):
         return "Off"
-    return "Available"
+    return "Partial"
 
 
 def client_link(client: dict[str, Any]) -> dict[str, Any]:
