@@ -13,7 +13,7 @@ Created and maintained by **Simone Losito**.
 
 ## Experimental TMP beta
 
-The development branch adds optional local guest Wi-Fi control via TMP. Existing HTTP users retain read-only monitoring by default. See [setup, limitations and Italian instructions](docs/TMP-BETA.md). This is not a stable HACS release.
+The development branch adds optional local guest Wi-Fi control via TMP. Existing HTTP users retain read-only monitoring by default. See [setup, limitations and Italian instructions](docs/TMP-BETA.md). An explicit, isolated dependency installer is included; HACS does not run it automatically. This is not a stable HACS release.
 
 ## Features
 
