@@ -39,8 +39,6 @@ async def async_get_config_entry_diagnostics(
         "summary": {
             "nodes": [
                 {
-                    "name": node.get("custom_nickname")
-                    or node.get("nickname"),
                     "role": node.get("role"),
                     "model": node.get("device_model"),
                     "hardware": node.get("hardware_ver"),
@@ -55,7 +53,7 @@ async def async_get_config_entry_diagnostics(
             "online_client_count": len(online_clients(data)),
             "known_client_count": len(clients(data)),
             "endpoint_errors": {
-                key: value.get("error")
+                key: "endpoint_failed"
                 for key, value in data.items()
                 if isinstance(value, dict) and value.get("error")
             },
