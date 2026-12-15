@@ -4,10 +4,12 @@
     "step": {
       "user": {
         "title": "Collega la rete Deco",
-        "description": "Inserisci l'indirizzo IP del Deco master e la password amministratore dell'interfaccia web locale.",
+        "description": "Inserisci IP del Deco master e password. Per TMP beta, aggiungi e-mail TP-Link e impronta SHA-256 verificata; lascia entrambi vuoti per HTTP. Il runtime TMP deve essere installato separatamente.",
         "data": {
           "host": "Indirizzo IP Deco master",
-          "password": "Password amministratore"
+          "password": "Password amministratore",
+          "tmp_email": "E-mail TP-Link (opzionale)",
+          "tmp_host_key_sha256": "Impronta SHA-256 del Deco (opzionale)"
         }
       },
       "reauth_confirm": {
@@ -19,17 +21,21 @@
       },
       "reconfigure": {
         "title": "Riconfigura Deco",
-        "description": "Modifica l'indirizzo del Deco master o la password amministratore.",
+        "description": "Inserisci IP del Deco master e password. Per TMP beta, aggiungi e-mail TP-Link e impronta SHA-256 verificata; lascia entrambi vuoti per HTTP. Il runtime TMP deve essere installato separatamente.",
         "data": {
           "host": "Indirizzo IP Deco master",
-          "password": "Password amministratore"
+          "password": "Password amministratore",
+          "tmp_email": "E-mail TP-Link (opzionale)",
+          "tmp_host_key_sha256": "Impronta SHA-256 del Deco (opzionale)"
         }
       }
     },
     "error": {
       "cannot_connect": "Impossibile connettersi al Deco.",
       "invalid_auth": "La password amministratore non è valida.",
-      "unknown": "Errore imprevisto."
+      "unknown": "Errore imprevisto.",
+      "invalid_tmp_settings": "Per TMP servono e-mail e impronta SHA-256 esadecimale di 64 caratteri.",
+      "different_mesh": "L'indirizzo appartiene a un'altra rete Deco."
     },
     "abort": {
       "already_configured": "Questa rete Deco è già configurata.",
