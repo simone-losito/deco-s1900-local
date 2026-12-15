@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
@@ -15,7 +16,8 @@ from .const import CONF_TMP_EMAIL, CONF_TMP_FINGERPRINT
 def create_api(hass, data):
     if data.get(CONF_TMP_EMAIL):
         return DecoTmpApi(
-            hass.config.path("deco_tmp_runtime", "venv", "bin", "python"),
+            sys.executable,
+            hass.config.path("deco_tmp_runtime", "packages"),
             str(Path(__file__).with_name("tmp_worker.py")),
             data,
         )
@@ -27,8 +29,9 @@ def create_api(hass, data):
 
 
 class DecoTmpApi:
-    def __init__(self, executable, worker, data):
+    def __init__(self, executable, packages, worker, data):
         self.executable = executable
+        self.packages = packages
         self.worker = worker
         self._credentials = {
             "host": data[CONF_HOST],
@@ -42,7 +45,7 @@ class DecoTmpApi:
         async with self._lock:
             try:
                 process = await asyncio.create_subprocess_exec(
-                    self.executable, "-I", self.worker,
+                    self.executable, "-I", "-S", self.worker, self.packages,
                     stdin=asyncio.subprocess.PIPE,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.DEVNULL,
@@ -55,11 +58,13 @@ class DecoTmpApi:
                         **self._credentials, "operation": operation, **kwargs
                     }).encode()), timeout=150
                 )
-            except BaseException:
+            except (TimeoutError, asyncio.CancelledError) as err:
                 if process.returncode is None:
                     process.kill()
                     await process.wait()
-                raise
+                if isinstance(err, asyncio.CancelledError):
+                    raise
+                raise DecoConnectionError("TMP operation timed out") from None
             if process.returncode:
                 raise DecoConnectionError("TMP worker failed")
             try:
@@ -67,8 +72,10 @@ class DecoTmpApi:
             except ValueError:
                 raise DecoConnectionError("Invalid TMP response") from None
             if not response.get("ok"):
-                if response.get("error") == "AuthenticationException":
+                if response.get("error") in ("AuthenticationException", "BadAuthenticationType"):
                     raise DecoAuthError("TMP authentication failed")
+                if response.get("error") in ("ModuleNotFoundError", "ImportError", "RuntimeUnavailable"):
+                    raise DecoConnectionError("Isolated TMP packages missing or incompatible; see TMP setup guide")
                 raise DecoConnectionError("TMP operation failed: " + str(response.get("error", "Unknown")))
             return response["data"]
 
