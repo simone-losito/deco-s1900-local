@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0-beta.3 (development)
+
+- Align isolated package loading with the locally tested architecture using HA Core's interpreter in a separate process.
+- Include an explicit provisioning CLI and dependency import self-test; existing runtime files are not overwritten.
+- Add offline worker tests and CI compilation/JSON validation on Python 3.12–3.14.
+- Improve authentication/timeout errors and remove node names and raw endpoint errors from diagnostics.
+- Pending: HA Core runtime verification, reconfiguration and real device tests; not a stable release.
+
+
+## 1.1.0-beta.2 (development)
+
+- Correct guest Wi-Fi state detection, including mixed bands.
+- Optional isolated TMP backend and native guest switch.
+- Preserve HTTP default and existing config entries.
+- Add optional email and verified router fingerprint to configuration.
+- Redact TMP credentials in diagnostics.
+- Document isolated runtime and upstream MIT dependency; add regression tests.
+- Pending: HA Core/HACS validation and hardware tests of the public adaptation.
+
+
 ## 1.0.1
 
 - Fixed HACS and Hassfest review issues for the 1.0.1 release preparation

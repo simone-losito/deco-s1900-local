@@ -1,7 +1,9 @@
 """Regression tests for HACS review fixes."""
 from __future__ import annotations
 
+import ast
 import importlib.util
+import re
 import json
 import unittest
 from pathlib import Path
@@ -59,9 +61,21 @@ class HacsReviewFixesTest(unittest.TestCase):
         const = (INTEGRATION / "const.py").read_text()
         changelog = (ROOT / "CHANGELOG.md").read_text()
 
-        self.assertEqual(manifest["version"], "1.0.1")
-        self.assertRegex(const, r'VERSION = "1\.0\.1"')
-        self.assertIn("## 1.0.1", changelog)
+        version = manifest["version"]
+        match = re.fullmatch(r"(\d+\.\d+\.\d+)(?:b(\d+))?", version)
+        self.assertIsNotNone(match)
+        assignment = next(
+            node for node in ast.parse(const).body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "VERSION" for t in node.targets)
+        )
+        self.assertEqual(ast.literal_eval(assignment.value), version)
+        display = match.group(1)
+        if match.group(2):
+            display += "-beta." + match.group(2)
+        headings = re.findall(r"^## (\S+)", changelog, flags=re.MULTILINE)
+        self.assertTrue(headings)
+        self.assertEqual(headings[0], display)
         self.assertNotIn(".".join(["11", "0", "0"]), manifest["version"])
         self.assertNotIn(".".join(["11", "0", "0"]), const)
 

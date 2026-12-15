@@ -4,10 +4,12 @@
     "step": {
       "user": {
         "title": "Connect to the Deco mesh",
-        "description": "Enter the IP address of the master Deco and the administrator password used by the local web interface.",
+        "description": "Enter the master Deco IP and password. For TMP beta, add the TP-Link email and verified SHA-256 fingerprint; leave both empty for HTTP. The isolated TMP runtime must be installed separately.",
         "data": {
           "host": "Master Deco IP address",
-          "password": "Administrator password"
+          "password": "Administrator password",
+          "tmp_email": "TP-Link email (optional)",
+          "tmp_host_key_sha256": "Deco SHA-256 fingerprint (optional)"
         }
       },
       "reauth_confirm": {
@@ -19,17 +21,21 @@
       },
       "reconfigure": {
         "title": "Reconfigure Deco",
-        "description": "Change the master Deco address or administrator password.",
+        "description": "Enter the master Deco IP and password. For TMP beta, add the TP-Link email and verified SHA-256 fingerprint; leave both empty for HTTP. The isolated TMP runtime must be installed separately.",
         "data": {
           "host": "Master Deco IP address",
-          "password": "Administrator password"
+          "password": "Administrator password",
+          "tmp_email": "TP-Link email (optional)",
+          "tmp_host_key_sha256": "Deco SHA-256 fingerprint (optional)"
         }
       }
     },
     "error": {
       "cannot_connect": "Unable to connect to the Deco.",
       "invalid_auth": "The administrator password is not valid.",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "invalid_tmp_settings": "TMP requires both an email and a 64-character hexadecimal SHA-256 fingerprint.",
+      "different_mesh": "The address belongs to a different Deco mesh."
     },
     "abort": {
       "already_configured": "This Deco mesh is already configured.",

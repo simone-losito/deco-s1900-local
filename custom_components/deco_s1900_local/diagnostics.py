@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN
 from .helpers import clients, devices, online_clients
 
-TO_REDACT = {CONF_PASSWORD}
+TO_REDACT = {CONF_PASSWORD, "host", "tmp_email", "tmp_host_key_sha256"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -24,14 +24,14 @@ async def async_get_config_entry_diagnostics(
 
     return {
         "entry": {
-            "title": entry.title,
+            "title": "Deco S1900",
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": dict(entry.options),
         },
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
             "last_exception": (
-                str(coordinator.last_exception)
+                type(coordinator.last_exception).__name__
                 if coordinator.last_exception
                 else None
             ),
@@ -39,8 +39,6 @@ async def async_get_config_entry_diagnostics(
         "summary": {
             "nodes": [
                 {
-                    "name": node.get("custom_nickname")
-                    or node.get("nickname"),
                     "role": node.get("role"),
                     "model": node.get("device_model"),
                     "hardware": node.get("hardware_ver"),
@@ -55,7 +53,7 @@ async def async_get_config_entry_diagnostics(
             "online_client_count": len(online_clients(data)),
             "known_client_count": len(clients(data)),
             "endpoint_errors": {
-                key: value.get("error")
+                key: "endpoint_failed"
                 for key, value in data.items()
                 if isinstance(value, dict) and value.get("error")
             },

@@ -2,15 +2,13 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import DecoS1900Api
+from .tmp_api import create_api
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
 from .coordinator import DecoS1900Coordinator
 
-PLATFORMS = ["sensor", "binary_sensor", "button"]
+PLATFORMS = ["sensor", "binary_sensor", "button", "switch"]
 
 
 async def async_setup_entry(
@@ -18,11 +16,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
 ) -> bool:
     """Set up Deco S1900 Local from a config entry."""
-    api = DecoS1900Api(
-        session=async_get_clientsession(hass),
-        host=entry.data[CONF_HOST],
-        password=entry.data[CONF_PASSWORD],
-    )
+    api = create_api(hass, entry.data)
     coordinator = DecoS1900Coordinator(
         hass,
         api,

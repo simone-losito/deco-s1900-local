@@ -3,7 +3,7 @@ from __future__ import annotations
 
 DOMAIN = "deco_s1900_local"
 NAME = "Deco S1900 Local"
-VERSION = "1.0.1"
+VERSION = "1.1.0b3"
 
 DEFAULT_PORT = 80
 DEFAULT_TIMEOUT = 10
@@ -20,3 +20,6 @@ ENDPOINTS = {
     "lan_ip": "/admin/network?form=lan_ip",
     "wlan": "/admin/wireless?form=wlan",
 }
+
+CONF_TMP_EMAIL = "tmp_email"
+CONF_TMP_FINGERPRINT = "tmp_host_key_sha256"
