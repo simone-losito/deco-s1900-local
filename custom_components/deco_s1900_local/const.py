@@ -3,7 +3,7 @@ from __future__ import annotations
 
 DOMAIN = "deco_s1900_local"
 NAME = "Deco S1900 Local"
-VERSION = "1.1.0b2"
+VERSION = "1.1.0b3"
 
 DEFAULT_PORT = 80
 DEFAULT_TIMEOUT = 10
