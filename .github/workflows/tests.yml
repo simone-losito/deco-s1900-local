@@ -25,3 +25,11 @@ jobs:
           for p in Path("custom_components").rglob("*.json"):
               json.loads(p.read_text())
           PY
+
+  validate-hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
